@@ -1,0 +1,81 @@
+/* Animasi Masuk */
+@keyframes fadeInUp {
+    from {
+        opacity: 0;
+        transform: translateY(30px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+
+@keyframes slideIn {
+    from {
+        opacity: 0;
+        transform: translateX(-30px);
+    }
+    to {
+        opacity: 1;
+        transform: translateX(0);
+    }
+}
+
+@keyframes pulse {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.05); }
+}
+
+/* Applied Animations */
+header {
+    animation: fadeInUp 0.8s ease-out;
+}
+
+.card {
+    animation: fadeInUp 0.8s ease-out;
+    animation-fill-mode: both;
+}
+
+.card:nth-child(2) {
+    animation-delay: 0.2s;
+}
+
+.song-item {
+    animation: slideIn 0.5s ease-out;
+}
+
+/* Animasi saat refresh data */
+.song-list.updating .song-item {
+    animation: fadeIn 0.3s ease-out;
+}
+
+/* Animasi button hover */
+button:hover {
+    animation: pulse 0.5s ease-in-out infinite;
+}
+
+/* Animasi masuk untuk elemen form */
+.form-group {
+    animation: fadeInUp 0.6s ease-out;
+    animation-fill-mode: both;
+}
+
+.form-group:nth-child(1) { animation-delay: 0.1s; }
+.form-group:nth-child(2) { animation-delay: 0.2s; }
+.form-group:nth-child(3) { animation-delay: 0.3s; }
+.form-group:nth-child(4) { animation-delay: 0.4s; }
+
+/* Animasi status pesan */
+.status {
+    animation: slideIn 0.4s ease-out;
+}
+
+/* Animasi modal login */
+.login-modal.active .login-box {
+    animation: fadeInUp 0.4s ease-out;
+}

@@ -1,0 +1,589 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Request Lagu Streaming</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+            min-height: 100vh;
+            color: #fff;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 40px;
+            padding: 30px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 20px;
+            backdrop-filter: blur(10px);
+        }
+
+        header h1 {
+            font-size: 2.5em;
+            background: linear-gradient(90deg, #00d9ff, #00ff88);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 10px;
+        }
+
+        header p {
+            color: #aaa;
+            font-size: 1.1em;
+        }
+
+        .card {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 15px;
+            padding: 25px;
+            margin-bottom: 25px;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .card h2 {
+            color: #00d9ff;
+            margin-bottom: 20px;
+            font-size: 1.5em;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: #ccc;
+            font-weight: 500;
+        }
+
+        .form-group input,
+        .form-group textarea {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            background: rgba(0, 0, 0, 0.3);
+            color: #fff;
+            font-size: 1em;
+            transition: border-color 0.3s;
+        }
+
+        .form-group input:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: #00d9ff;
+        }
+
+        .form-group textarea {
+            resize: vertical;
+            min-height: 80px;
+        }
+
+        button {
+            background: linear-gradient(90deg, #00d9ff, #00ff88);
+            color: #1a1a2e;
+            border: none;
+            padding: 12px 30px;
+            border-radius: 10px;
+            font-size: 1em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(0, 217, 255, 0.4);
+        }
+
+        .btn-secondary {
+            background: linear-gradient(90deg, #ff6b6b, #ffa500);
+        }
+
+        .song-list {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .song-item {
+            background: rgba(0, 0, 0, 0.3);
+            padding: 20px;
+            border-radius: 12px;
+            border-left: 4px solid #00d9ff;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .song-item .info {
+            flex: 1;
+            min-width: 200px;
+        }
+
+        .song-item .title {
+            font-size: 1.1em;
+            font-weight: 600;
+            color: #fff;
+            margin-bottom: 5px;
+        }
+
+        .song-item .artist {
+            color: #aaa;
+            font-size: 0.9em;
+        }
+
+        .song-item .link {
+            color: #00d9ff;
+            text-decoration: none;
+            font-size: 0.9em;
+        }
+
+        .song-item .link:hover {
+            text-decoration: underline;
+        }
+
+        .song-item .time {
+            color: #666;
+            font-size: 0.8em;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 40px;
+            color: #666;
+        }
+
+        .admin-badge {
+            background: linear-gradient(90deg, #ff6b6b, #ffa500);
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-size: 0.8em;
+            font-weight: 600;
+        }
+
+        .admin-panel {
+            display: none;
+        }
+
+        .admin-panel.active {
+            display: block;
+        }
+
+        .admin-toggle {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.1);
+            border: none;
+            color: #666;
+            font-size: 1.5em;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .admin-toggle:hover {
+            background: rgba(255, 255, 255, 0.2);
+            color: #fff;
+        }
+
+        .login-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+
+        .login-modal.active {
+            display: flex;
+        }
+
+        .login-box {
+            background: #1a1a2e;
+            padding: 40px;
+            border-radius: 20px;
+            text-align: center;
+            max-width: 400px;
+            width: 90%;
+        }
+
+        .login-box h3 {
+            margin-bottom: 20px;
+            color: #00d9ff;
+        }
+
+        .login-box input {
+            width: 100%;
+            padding: 12px;
+            margin-bottom: 15px;
+            border: 2px solid rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            background: rgba(0, 0, 0, 0.3);
+            color: #fff;
+            font-size: 1em;
+        }
+
+        .login-box button {
+            width: 100%;
+        }
+
+        .login-box .cancel {
+            background: transparent;
+            color: #666;
+            margin-top: 10px;
+        }
+
+        .login-box .cancel:hover {
+            background: rgba(255, 255, 255, 0.1);
+            box-shadow: none;
+        }
+
+        .status {
+            padding: 10px 15px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+            display: none;
+        }
+
+        .status.success {
+            display: block;
+            background: rgba(0, 255, 136, 0.2);
+            border: 1px solid #00ff88;
+            color: #00ff88;
+        }
+
+        .status.error {
+            display: block;
+            background: rgba(255, 107, 107, 0.2);
+            border: 1px solid #ff6b6b;
+            color: #ff6b6b;
+        }
+
+        .delete-btn {
+            background: rgba(255, 107, 107, 0.3);
+            color: #ff6b6b;
+            padding: 8px 15px;
+            font-size: 0.85em;
+        }
+
+        .delete-btn:hover {
+            background: rgba(255, 107, 107, 0.5);
+            box-shadow: none;
+        }
+
+        /* Animasi Masuk */
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateX(-30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+
+        /* Applied Animations */
+        header {
+            animation: fadeInUp 0.8s ease-out;
+        }
+
+        .card {
+            animation: fadeInUp 0.8s ease-out;
+            animation-fill-mode: both;
+        }
+
+        .card:nth-child(2) {
+            animation-delay: 0.2s;
+        }
+
+        .song-item {
+            animation: slideIn 0.5s ease-out;
+        }
+
+        /* Animasi saat refresh data */
+        .song-list.updating .song-item {
+            animation: fadeIn 0.3s ease-out;
+        }
+
+        /* Animasi button hover */
+        button:hover {
+            animation: pulse 0.5s ease-in-out infinite;
+        }
+
+        /* Animasi masuk untuk elemen form */
+        .form-group {
+            animation: fadeInUp 0.6s ease-out;
+            animation-fill-mode: both;
+        }
+
+        .form-group:nth-child(1) { animation-delay: 0.1s; }
+        .form-group:nth-child(2) { animation-delay: 0.2s; }
+        .form-group:nth-child(3) { animation-delay: 0.3s; }
+        .form-group:nth-child(4) { animation-delay: 0.4s; }
+
+        /* Animasi status pesan */
+        .status {
+            animation: slideIn 0.4s ease-out;
+        }
+
+        /* Animasi modal login */
+        .login-modal.active .login-box {
+            animation: fadeInUp 0.4s ease-out;
+        }
+
+        @media (max-width: 600px) {
+            header h1 {
+                font-size: 1.8em;
+            }
+            
+            .song-item {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🎵 Request Lagu Streaming</h1>
+            <p>Kirim request lagu favoritmu untuk di putar!</p>
+        </header>
+
+        <!-- Form Request Lagu -->
+        <div class="card">
+            <h2>📝 Request Lagu</h2>
+            <div id="requestStatus" class="status"></div>
+            <form id="requestForm">
+                <div class="form-group">
+                    <label>Nama Kamu</label>
+                    <input type="text" id="requesterName" placeholder="Masukkan nama kamu" required>
+                </div>
+                <div class="form-group">
+                    <label>Judul Lagu & Artist</label>
+                    <input type="text" id="songTitle" placeholder="Contoh: Lathi - Weird Genius" required>
+                </div>
+                <div class="form-group">
+                    <label>Link Lagu (Opsional)</label>
+                    <input type="url" id="songLink" placeholder="https://..." >
+                </div>
+                <div class="form-group">
+                    <label>Pesan (Opsional)</label>
+                    <textarea id="songMessage" placeholder="Tulis pesan special..."></textarea>
+                </div>
+                <button type="submit">Kirim Request 🎶</button>
+            </form>
+        </div>
+
+        <!-- Admin Panel -->
+        <div id="adminPanel" class="card admin-panel">
+            <h2>🔧 Admin Panel <span class="admin-badge">Hanya Kamu</span></h2>
+            <p style="color: #aaa; margin-bottom: 20px;">Kelola semua request lagu di sini</p>
+            <div id="adminSongList" class="song-list">
+                <div class="empty-state">Belum ada request</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Admin Toggle Button -->
+    <button class="admin-toggle" onclick="showAdminLogin()">🔒</button>
+
+    <!-- Login Modal -->
+    <div id="loginModal" class="login-modal">
+        <div class="login-box">
+            <h3>🔐 Admin Login</h3>
+            <input type="password" id="adminPassword" placeholder="Masukkan password admin">
+            <button onclick="adminLogin()">Masuk</button>
+            <button class="cancel" onclick="hideAdminLogin()">Batal</button>
+        </div>
+    </div>
+
+    <script>
+        // Konfigurasi
+const ADMIN_PASSWORD = "sidnsixYT"; // Ganti password ini!
+        const STORAGE_KEY = "songRequests";
+        
+        // Inisialisasi
+        document.addEventListener('DOMContentLoaded', function() {
+            loadSongs();
+        });
+
+        // Fungsi untuk menyimpan request lagu
+        document.getElementById('requestForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const name = document.getElementById('requesterName').value;
+            const title = document.getElementById('songTitle').value;
+            const link = document.getElementById('songLink').value;
+            const message = document.getElementById('songMessage').value;
+            
+            const songRequest = {
+                id: Date.now(),
+                name: name,
+                title: title,
+                link: link,
+                message: message,
+                time: new Date().toLocaleString('id-ID'),
+                status: 'pending'
+            };
+            
+            // Simpan ke localStorage
+            const songs = getSongs();
+            songs.unshift(songRequest); // Tambah di awal
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(songs));
+            
+            // Reset form
+            document.getElementById('requestForm').reset();
+            
+            // Tampilkan pesan sukses
+            showStatus('Request lagu berhasil dikirim! 🎉', 'success');
+            
+            // Refresh tampilan
+            loadSongs();
+        });
+
+        // Fungsi untuk mengambil data lagu dari localStorage
+        function getSongs() {
+            const songs = localStorage.getItem(STORAGE_KEY);
+            return songs ? JSON.parse(songs) : [];
+        }
+
+        // Fungsi untuk menampilkan lagu
+        function loadSongs() {
+            const songs = getSongs();
+            const adminSongList = document.getElementById('adminSongList');
+            
+            if (songs.length === 0) {
+                adminSongList.innerHTML = '<div class="empty-state">Belum ada request</div>';
+                return;
+            }
+            
+            // Tampilkan untuk admin (semua dengan tombol hapus)
+            adminSongList.innerHTML = songs.map(song => createSongHTML(song, true)).join('');
+        }
+
+        // Fungsi untuk membuat HTML lagu
+        function createSongHTML(song, isAdmin) {
+            const linkHtml = song.link ? `<a href="${song.link}" target="_blank" class="link">🔗 Buka Link</a>` : '';
+            const deleteBtn = isAdmin ? `<button class="delete-btn" onclick="deleteSong(${song.id})">🗑️ Hapus</button>` : '';
+            const messageHtml = song.message ? `<p style="color: #888; margin-top: 8px; font-style: italic;">"${song.message}"</p>` : '';
+            
+            return `
+                <div class="song-item">
+                    <div class="info">
+                        <div class="title">${song.title}</div>
+                        <div class="artist">Requested by: ${song.name}</div>
+                        ${messageHtml}
+                        ${linkHtml}
+                    </div>
+                    <div style="text-align: right;">
+                        <div class="time">${song.time}</div>
+                        ${deleteBtn}
+                    </div>
+                </div>
+            `;
+        }
+
+        // Fungsi untuk menghapus lagu
+        function deleteSong(id) {
+            if (confirm('Yakin ingin menghapus request ini?')) {
+                const songs = getSongs();
+                const filtered = songs.filter(song => song.id !== id);
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(filtered));
+                loadSongs();
+            }
+        }
+
+        // Fungsi untuk menampilkan status
+        function showStatus(message, type) {
+            const statusEl = document.getElementById('requestStatus');
+            statusEl.textContent = message;
+            statusEl.className = 'status ' + type;
+            
+            setTimeout(() => {
+                statusEl.className = 'status';
+            }, 3000);
+        }
+
+        // Fungsi untuk admin login
+        function showAdminLogin() {
+            document.getElementById('loginModal').classList.add('active');
+        }
+
+        function hideAdminLogin() {
+            document.getElementById('loginModal').classList.remove('active');
+            document.getElementById('adminPassword').value = '';
+        }
+
+        function adminLogin() {
+            const password = document.getElementById('adminPassword').value;
+            
+            if (password === ADMIN_PASSWORD) {
+                document.getElementById('loginModal').classList.remove('active');
+                document.getElementById('adminPanel').classList.add('active');
+                document.getElementById('adminPassword').value = '';
+                
+                // Scroll ke admin panel
+                document.getElementById('adminPanel').scrollIntoView({ behavior: 'smooth' });
+            } else {
+                alert('Password salah! 😢');
+            }
+        }
+
+        // Fungsi untuk logout admin
+        function adminLogout() {
+            document.getElementById('adminPanel').classList.remove('active');
+        }
+    </script>
+</body>
+</html>
